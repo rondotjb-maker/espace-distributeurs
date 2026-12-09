@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bon de livraison Marmottes — Clé des Lunes</title>
+<style>
+  :root{ --oxford:#002147; --flame:#EB5E18; --misty:#EDD7D1; --ink:#1d2433; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:"Helvetica Neue",Arial,sans-serif; color:var(--ink); background:#fff; padding:28px 30px; max-width:210mm; margin:0 auto; font-size:13px; }
+  .top{ display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid var(--oxford); padding-bottom:10px; }
+  h1{ font-size:19px; color:var(--oxford); letter-spacing:.5px; }
+  h1 span{ display:block; font-size:11px; font-weight:400; letter-spacing:2px; color:var(--flame); text-transform:uppercase; margin-top:3px; }
+  .brandbox{ text-align:right; font-size:11px; line-height:1.5; color:var(--oxford); }
+  .meta{ display:flex; gap:12px; margin:14px 0 6px; flex-wrap:wrap; }
+  .meta div{ border:1px solid #c8cdd8; border-radius:4px; padding:6px 10px; min-width:150px; flex:1; }
+  .meta label{ display:block; font-size:9px; text-transform:uppercase; letter-spacing:1px; color:#7a8291; }
+  .meta input{ border:none; outline:none; font-family:inherit; font-size:13px; width:100%; color:var(--ink); background:transparent; }
+  h2{ font-size:13px; color:var(--oxford); margin:16px 0 6px; text-transform:uppercase; letter-spacing:1px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  h2 em{ font-style:normal; font-weight:400; color:var(--flame); text-transform:none; letter-spacing:0; font-size:11px; }
+  table{ width:100%; border-collapse:collapse; margin-bottom:4px; }
+  th{ background:var(--oxford); color:#fff; font-size:10px; text-transform:uppercase; letter-spacing:.5px; padding:5px 6px; text-align:left; }
+  th:last-child, th.act{ width:70px; }
+  td{ border-bottom:1px solid #dfe3ea; padding:3px 4px; font-size:12px; }
+  tr:nth-child(even) td{ background:#f6f4f2; }
+  td input{ border:1px solid transparent; border-radius:3px; font-family:inherit; font-size:12px; padding:2px 4px; width:100%; color:var(--ink); background:transparent; }
+  td input:focus{ border-color:var(--oxford); background:#fff; outline:none; }
+  td.ref input{ font-weight:600; color:var(--oxford); }
+  .ctr{ text-align:center; }
+  .ctr input{ text-align:center; }
+  .box{ display:inline-block; width:13px; height:13px; border:1.4px solid var(--oxford); border-radius:2px; }
+  .tot td{ font-weight:700; background:var(--misty) !important; border-top:2px solid var(--oxford); }
+  .rowBtn{ border:none; background:transparent; cursor:pointer; font-size:13px; color:#8b93a3; padding:0 4px; }
+  .rowBtn:hover{ color:var(--flame); }
+  .rowBtn.del:hover{ color:#b00020; }
+  .addRow{ margin:4px 0 0; font-size:11px; border:1px dashed #aab0bd; background:transparent; color:var(--oxford); padding:4px 10px; border-radius:4px; cursor:pointer; }
+  .addRow:hover{ border-color:var(--flame); color:var(--flame); }
+  .note{ font-size:10.5px; color:#5a6272; margin:6px 0 0; line-height:1.45; }
+  .hint{ font-size:10px; color:#7a8291; margin:2px 0 0; }
+  .sig{ display:flex; gap:20px; margin-top:22px; }
+  .sig div{ flex:1; border:1px solid #c8cdd8; border-radius:4px; padding:8px 10px 12px; }
+  .sig b{ font-size:11px; color:var(--oxford); text-transform:uppercase; letter-spacing:.5px; display:block; margin-bottom:26px; }
+  .sig small{ display:block; font-size:9px; color:#7a8291; border-top:1px dotted #aab0bd; padding-top:3px; }
+  .foot{ margin-top:14px; padding-top:8px; border-top:1px solid var(--oxford); font-size:9.5px; color:#7a8291; display:flex; justify-content:space-between; }
+  @media print{ body{ padding:0; } .noprint{ display:none !important; } td input{ border:none; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>Bon de livraison <span>Mallettes de démonstration « Marmottes »</span></h1>
+  <div class="brandbox"><b>CLÉ DES LUNES</b><br>Artisan lunetier · La Sauve (Gironde)<br>Made in France · Titane japonais</div>
+</div>
+
+<div class="meta">
+  <div><label>Date</label><input id="blDate" type="text" placeholder="____ / ____ / ______"></div>
+  <div><label>N° de bon</label><input id="blNum" type="text" placeholder="BL-______"></div>
+  <div><label>Centrale destinataire</label><input id="blCentrale" type="text"></div>
+  <div><label>N° marmotte remise</label><input id="blMarmotte" type="text"></div>
+  <div><label>SIREN du magasin (obligatoire pour l'envoi)</label><input id="blSiren" type="text" inputmode="numeric" placeholder="9 chiffres"></div>
+</div>
+<p class="hint noprint" id="sirenStatus" style="display:none"></p>
+<p class="hint noprint">Recherche automatique : le SIREN préremplit la centrale si le champ est vide (API annuaire des entreprises, data.gouv.fr).</p>
+<div class="noprint" style="margin:8px 0 0; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+  <button id="sendMail" type="button" style="background:#002147;color:#fff;border:none;border-radius:5px;padding:8px 18px;font-size:13px;cursor:pointer;font-family:inherit;">✉ Envoyer le bon à artisanclesdeslunes@gmail.com</button>
+  <span id="sendStatus" style="font-size:11px;color:#7a8291;"></span>
+</div>
+
+<datalist id="cartRefs"></datalist>
+
+<p class="hint noprint">Saisie assistée : les références du panier du site sont proposées automatiquement. Clique sur ✕ pour effacer une ligne, sur ↺ pour la remplacer par une référence du panier, ou ajoute une ligne.</p>
+
+<h2>Marmotte n°1 <em>— assortiment 10 montures (meilleures ventes 2026)</em></h2>
+<table id="tbl1">
+  <thead><tr><th>Référence</th><th>Modèle</th><th>Coloris</th><th class="ctr">Taille</th><th class="ctr">Pont</th><th class="ctr">Qté</th><th class="ctr">Contrôle</th><th class="act noprint"></th></tr></thead>
+  <tbody></tbody>
+</table>
+<button class="addRow noprint" data-tbl="tbl1" type="button">+ Ajouter une ligne (référence du panier)</button>
+<p class="note">Chaque monture est livrée avec son étui. Assortiment à modèles uniques d’après les meilleures ventes 2026.</p>
+
+<h2>Marmotte n°2 <em>— assortiment 15 montures (n°1 + 5 compléments)</em></h2>
+<table id="tbl2">
+  <thead><tr><th>Référence</th><th>Modèle</th><th>Coloris</th><th class="ctr">Taille</th><th class="ctr">Pont</th><th class="ctr">Qté</th><th class="ctr">Contrôle</th><th class="act noprint"></th></tr></thead>
+  <tbody></tbody>
+</table>
+<button class="addRow noprint" data-tbl="tbl2" type="button">+ Ajouter une ligne (référence du panier)</button>
+<p class="note">Les marmottes restent la propriété de Clé des Lunes. Elles sont prêtées à la centrale pour présentation aux opticiens et doivent être retournées sur simple demande. Les montures de démonstration ne sont pas destinées à la vente.</p>
+
+<div class="sig">
+  <div><b>Remis par — Clé des Lunes</b><small>Nom, date et signature</small></div>
+  <div><b>Reçu par — La centrale</b><small>Nom, date et signature (cachet éventuel)</small></div>
+</div>
+
+<div class="foot">
+  <span>Clé des Lunes · La Sauve · artisanclesdeslunes@gmail.com</span>
+  <span>Bon de livraison marmottes · Exemplaire centrale / Exemplaire Clé des Lunes</span>
+</div>
+
+<script>
+/* ---------- listes par défaut (meilleures ventes 2026, modèles uniques) ---------- */
+var DEF1 = [
+  ["ARIEL M-BL 45M-24M","Ariel","M-BL","45M","24M"],
+  ["PANDIA E-NO 45M-24L","Pandia","E-NO","45M","24L"],
+  ["TRITON T-BL 47M-25L","Triton","T-BL","47M","25L"],
+  ["HYPERION D-BG 46M-24L","Hypérion","D-BG","46M","24L"],
+  ["CALYPSO M-RS 44M-22M","Calypso","M-RS","44M","22M"],
+  ["KERBEROS S-BL 48M-24L","Kerbéros","S-BL","48M","24L"],
+  ["GALATÉE M-RS 49M-22M","Galatée","M-RS","49M","22M"],
+  ["LUNE E-RG 47M-24L","Lune","E-RG","47M","24L"],
+  ["PANDORE M-RG 49M-23M","Pandore","M-RG","49M","23M"],
+  ["RHÉA E-BC 48M-22S","Rhéa","E-BC","48M","22S"]
+];
+var DEF2 = DEF1.concat([
+  ["ENCELADE S-BL 48M-23M","Encelade","S-BL","48M","23M"],
+  ["PUCK O-OG 47M-23M","Puck","O-OG","47M","23M"],
+  ["PERDITA E-FU 47M-21S","Perdita","E-FU","47M","21S"],
+  ["ATLAS M-JA 45M-23M","Atlas","M-JA","45M","23M"],
+  ["OBERON T-CR 48M-23M","Obéron","T-CR","48M","23M"]
+]);
+
+/* ---------- références du panier (localStorage du site, même domaine) ---------- */
+function cartRefs(){
+  var out = [];
+  try{
+    var c = JSON.parse(localStorage.getItem("cdlPanier") || "[]");
+    (Array.isArray(c)?c:[]).forEach(function(it){
+      var ref = [it.shape, it.col, it.taille + "-" + it.pont].filter(Boolean).join(" ");
+      if(ref && out.indexOf(ref) < 0) out.push(ref);
+    });
+  }catch(e){}
+  return out;
+}
+function fillDatalist(){
+  var dl = document.getElementById("cartRefs");
+  var refs = cartRefs();
+  if(!refs.length){ /* secours : références par défaut du BL */ refs = DEF2.map(function(r){return r[0];}); }
+  dl.innerHTML = refs.map(function(r){ return '<option value="'+r+'">'; }).join("");
+  return refs;
+}
+
+/* ---------- lignes ---------- */
+function makeRow(vals){
+  vals = vals || ["","","","",""];
+  var tr = document.createElement("tr");
+  var ref = cell(tr, "ref");   var iRef = input("Référence"); iRef.setAttribute("list","cartRefs"); ref.appendChild(iRef); iRef.value = vals[0] || "";
+  var mod = cell(tr);          var iMod = input("Modèle"); mod.appendChild(iMod); iMod.value = vals[1] || "";
+  var col = cell(tr);          var iCol = input("Coloris"); col.appendChild(iCol); iCol.value = vals[2] || "";
+  var tai = cell(tr, "ctr");   var iTai = input("—"); iTai.style.width="52px"; tai.appendChild(iTai); iTai.value = vals[3] || "";
+  var pon = cell(tr, "ctr");   var iPon = input("—"); iPon.style.width="52px"; pon.appendChild(iPon); iPon.value = vals[4] || "";
+  var qte = cell(tr, "ctr");   var iQte = input("1"); iQte.style.width="40px"; qte.appendChild(iQte); iQte.value = "1";
+  var ctr = cell(tr, "ctr");   ctr.innerHTML = '<span class="box"></span>';
+  var act = cell(tr, "act noprint");
+  var bRep = document.createElement("button"); bRep.type="button"; bRep.className="rowBtn"; bRep.title="Remplacer par une référence du panier"; bRep.textContent="↺";
+  var bDel = document.createElement("button"); bDel.type="button"; bDel.className="rowBtn del"; bDel.title="Effacer la ligne"; bDel.textContent="✕";
+  act.appendChild(bRep); act.appendChild(bDel);
+
+  iRef.addEventListener("input", function(){ applyRef(iRef.value, {mod:iMod, col:iCol, tai:iTai, pon:iPon}); });
+  iRef.addEventListener("change", function(){ applyRef(iRef.value, {mod:iMod, col:iCol, tai:iTai, pon:iPon}); recount(); });
+  ["change","input"].forEach(function(ev){ [iMod,iCol,iTai,iPon,iQte].forEach(function(i){ i.addEventListener(ev, recount); }); });
+  bDel.addEventListener("click", function(){ tr.remove(); recount(); });
+  bRep.addEventListener("click", function(){ pickCartRef(function(refStr){ iRef.value = refStr; applyRef(refStr, {mod:iMod, col:iCol, tai:iTai, pon:iPon}); recount(); }); });
+  return tr;
+}
+function cell(tr, cls){ var td = document.createElement("td"); if(cls) td.className = cls; tr.appendChild(td); return td; }
+function input(ph){ var i = document.createElement("input"); i.type = "text"; i.placeholder = ph || ""; return i; }
+function applyRef(refStr, f){
+  if(!refStr) return;
+  var p = refStr.trim().split(/\s+/);
+  if(p.length >= 3){
+    f.mod.value = p[0];
+    f.col.value = p[1];
+    var tp = p[2].split("-");
+    f.tai.value = tp[0] || "";
+    f.pon.value = tp[1] || "";
+  }
+}
+/* choix d'une référence du panier : prompt simple et fiable */
+function pickCartRef(cb){
+  var refs = fillDatalist();
+  var def = refs[0] || "";
+  var pick = window.prompt("Références du panier (choisis en copiant une ligne) :\n" + refs.join("\n"), def);
+  if(pick){ cb(pick.trim().split("\n")[0]); }
+}
+
+/* ---------- remplissage, totaux ---------- */
+function fillTable(tblId, rows){
+  var tb = document.getElementById(tblId).querySelector("tbody");
+  rows.forEach(function(r){ tb.appendChild(makeRow(r)); });
+}
+function recount(){
+  ["tbl1","tbl2"].forEach(function(id){
+    var tb = document.getElementById(id).querySelector("tbody");
+    var trs = tb.querySelectorAll("tr");
+    var n = 0, seen = 0;
+    trs.forEach(function(tr){
+      var ins = tr.querySelectorAll("input");
+      var q = ins[5] ? ins[5].value : "1";
+      var ref = tr.querySelector("input") ? tr.querySelector("input").value.trim() : "";
+      if(ref){ n += parseInt(q,10) || 1; seen++; }
+    });
+    var tot = tb.querySelector(".tot");
+    if(!tot){
+      tot = document.createElement("tr"); tot.className = "tot";
+      var lbl = document.createElement("td"); lbl.colSpan = 5; tot.appendChild(lbl);
+      var tdq = document.createElement("td"); tdq.className = "ctr"; tot.appendChild(tdq);
+      var td2 = document.createElement("td"); tot.appendChild(td2);
+      var td3 = document.createElement("td"); td3.className = "act noprint"; tot.appendChild(td3);
+      tb.appendChild(tot);
+    }
+    var tds = tot.querySelectorAll("td");
+    tds[0].textContent = "Total : " + seen + " ligne(s) remplie(s)";
+    tds[1].textContent = String(n);
+  });
+}
+document.querySelectorAll(".addRow").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var tb = document.getElementById(btn.dataset.tbl).querySelector("tbody");
+    var tot = tb.querySelector(".tot"); if(tot) tot.remove();
+    tb.appendChild(makeRow());
+    recount();
+  });
+});
+
+/* ---------- ouverture depuis le site (?panier=1) : préremplir avec la sélection ---------- */
+var fromCart = /[?&]panier=1/.test(window.location.search || "");
+fillDatalist();
+if(fromCart && cartRefs().length){
+  /* une ligne par modèle unique du panier, dans la marmotte 1 */
+  var seen = {}, pick = [];
+  try{
+    var c = JSON.parse(localStorage.getItem("cdlPanier") || "[]");
+    (Array.isArray(c)?c:[]).forEach(function(it){
+      var k = (it.shape||"").toUpperCase();
+      if(!k || seen[k]) return; seen[k] = 1;
+      pick.push([ [it.shape, it.col, it.taille + "-" + it.pont].filter(Boolean).join(" "),
+                  it.shape||"", it.col||"", it.taille||"", it.pont||"" ]);
+    });
+  }catch(e){}
+  var rows1 = pick.slice(0, 20);
+  while(rows1.length < 10) rows1.push(DEF1[rows1.length] || ["","","","",""]);
+  fillTable("tbl1", rows1);
+  fillTable("tbl2", DEF2);
+  window.__fromCart = true;
+} else {
+  fillTable("tbl1", DEF1);
+  fillTable("tbl2", DEF2);
+}
+recount();
+
+/* ---------- SIREN du magasin : recherche officielle (annuaire des entreprises) ---------- */
+var sirenIn = document.getElementById("blSiren");
+var sirenSt = document.getElementById("sirenStatus");
+var raisonSociale = "";
+function sirenMsg(txt, ok){
+  sirenSt.style.display = "block";
+  sirenSt.textContent = txt;
+  sirenSt.style.color = ok ? "#2e7d4f" : "#b00020";
+}
+sirenIn.addEventListener("input", function(){
+  raisonSociale = "";
+  var v = sirenIn.value.replace(/[^0-9]/g, "");
+  if(v.length !== 9){ if(v.length) sirenMsg("Le SIREN comporte 9 chiffres.", false); else sirenSt.style.display="none"; return; }
+  sirenMsg("Recherche de l'entreprise…", true);
+  fetch("https://recherche-entreprises.api.gouv.fr/search?q=" + v)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var res = d && d.results && d.results[0];
+      if(!res || res.siren !== v){ sirenMsg("Aucune entreprise trouvée pour ce numéro.", false); return; }
+      raisonSociale = res.nom_raison_sociale || "";
+      var c = document.getElementById("blCentrale");
+      if(raisonSociale && !c.value.trim()) c.value = raisonSociale;
+      sirenMsg((raisonSociale || "Entreprise") + " trouvée ✓", true);
+    })
+    .catch(function(){ sirenMsg("Recherche indisponible (hors ligne) — saisir la centrale manuellement.", false); });
+});
+
+/* ---------- envoi du BL par e-mail ---------- */
+function rowsToText(tblId){
+  var lines = [];
+  document.getElementById(tblId).querySelector("tbody").querySelectorAll("tr").forEach(function(tr){
+    if(tr.classList.contains("tot")) return;
+    var ins = tr.querySelectorAll("input");
+    if(!ins[0] || !ins[0].value.trim()) return;
+    var ref = ins[0].value.trim(), mod = ins[1].value.trim(), col = ins[2].value.trim();
+    var tai = ins[3].value.trim(), pon = ins[4].value.trim(), q = (ins[5] ? ins[5].value.trim() : "1") || "1";
+    lines.push("- " + [ref, mod, col, tai, pon].filter(Boolean).join(" ") + " × " + q);
+  });
+  return lines;
+}
+document.getElementById("sendMail").addEventListener("click", function(){
+  var st = document.getElementById("sendStatus");
+  var siren = sirenIn.value.replace(/[^0-9]/g, "");
+  if(siren.length !== 9){ st.textContent = "⚠ Saisir d'abord le SIREN du magasin (9 chiffres)."; st.style.color = "#b00020"; sirenIn.focus(); return; }
+  var l1 = rowsToText("tbl1"), l2 = rowsToText("tbl2");
+  if(!l1.length && !l2.length){ st.textContent = "⚠ Le bon est vide."; st.style.color = "#b00020"; return; }
+  var num = document.getElementById("blNum").value.trim() || "(à attribuer)";
+  var subj = "Bon de livraison marmottes " + num;
+  var body = "BON DE LIVRAISON MARMOTTES — CLÉ DES LUNES\n\n"
+    + "Date : " + document.getElementById("blDate").value.trim() + "\n"
+    + "N° de bon : " + num + "\n"
+    + "Centrale / magasin : " + document.getElementById("blCentrale").value.trim() + "\n"
+    + "SIREN du magasin : " + siren + (raisonSociale ? " (" + raisonSociale + ")" : "") + "\n"
+    + "N° marmotte remise : " + document.getElementById("blMarmotte").value.trim() + "\n\n"
+    + "MARMOTTE N°1 (10 montures) :\n" + (l1.length ? l1.join("\n") : "(vide)") + "\n\n"
+    + "MARMOTTE N°2 (15 montures) :\n" + (l2.length ? l2.join("\n") : "(vide)") + "\n\n"
+    + "Les marmottes restent la propriété de Clé des Lunes (prêt, retour sur demande).\n\n"
+    + "Envoyé depuis le bon de livraison interactif.";
+  window.location.href = "mailto:artisanclesdeslunes@gmail.com?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+  st.textContent = "E-mail préparé ✓ — vérifier et envoyer dans la messagerie.";
+  st.style.color = "#2e7d4f";
+});
+</script>
+
+</body>
+</html>
